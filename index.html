@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#121833">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Nuestra Noche</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --night:#121833; --night2:#1a2247; --night3:#232d5c; --plum:#33295a;
+  --coral:#ff7a6b; --coral2:#ff9d7e; --gold:#f5c46b; --gold2:#ffe1a1;
+  --text:#f7efe8; --muted:#a8afd3; --ok:#7fe0b2; --bad:#ff6b81;
+  --card:rgba(255,255,255,.055); --line:rgba(255,255,255,.09);
+  --r:22px; --nav:72px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:var(--text);
+  background:
+    radial-gradient(120% 60% at 85% -10%,rgba(255,122,107,.20),transparent 60%),
+    radial-gradient(90% 50% at -10% 30%,rgba(245,196,107,.10),transparent 60%),
+    radial-gradient(100% 70% at 50% 120%,rgba(90,70,170,.25),transparent 60%),
+    var(--night);
+  background-attachment:fixed;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{ /* estrellas */
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;z-index:0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 12%,#fff,transparent),
+    radial-gradient(1.2px 1.2px at 40% 40%,#ffe9c4,transparent),radial-gradient(1px 1px at 88% 52%,#fff,transparent),
+    radial-gradient(1.4px 1.4px at 22% 72%,#fff,transparent),radial-gradient(1px 1px at 60% 82%,#ffd9cf,transparent),
+    radial-gradient(1px 1px at 92% 88%,#fff,transparent),radial-gradient(1.2px 1.2px at 6% 48%,#fff,transparent);
+}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:700;margin:0;letter-spacing:-.01em}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font-family:inherit}
+
+/* ---------- Header ---------- */
+header{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(12px + var(--safe-t)) 18px 12px;
+  background:linear-gradient(var(--night) 60%,rgba(18,24,51,0));
+}
+.brand{display:flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-size:21px;font-weight:700}
+.brand .moon{font-size:22px;filter:drop-shadow(0 0 8px rgba(245,196,107,.6))}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:12.5px;font-weight:700;
+  background:var(--card);border:1px solid var(--line);color:var(--muted);max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:#6c7399;flex:none}
+.pill.wait .dot{background:var(--gold);animation:pulse 1.2s infinite}
+.pill.on{color:var(--text);border-color:rgba(127,224,178,.35)}
+.pill.on .dot{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+@keyframes pulse{50%{opacity:.3}}
+
+/* ---------- Layout ---------- */
+main{position:relative;z-index:1;padding:4px 16px calc(var(--nav) + var(--safe-b) + 96px);max-width:520px;margin:0 auto}
+.view{display:none;animation:fadeUp .35s ease}
+.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px;backdrop-filter:blur(8px)}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.center{text-align:center}
+.stack>*+*{margin-top:10px}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.hidden{display:none!important}
+
+/* ---------- Buttons & inputs ---------- */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:56px;padding:14px 18px;border-radius:18px;
+  font-size:16.5px;font-weight:800;letter-spacing:.01em;transition:transform .12s,filter .2s,opacity .2s;user-select:none;
+}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn-coral{background:linear-gradient(135deg,var(--coral),var(--coral2));color:#2a1420;box-shadow:0 10px 28px -10px rgba(255,122,107,.75)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2b2110;box-shadow:0 10px 28px -10px rgba(245,196,107,.7)}
+.btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.btn-sm{min-height:44px;font-size:14.5px;border-radius:14px;padding:10px 14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:13.5px;font-weight:700}
+.chip:active{transform:scale(.96)}
+.field{
+  width:100%;padding:15px 16px;border-radius:16px;border:1.5px solid var(--line);background:rgba(10,14,34,.55);color:var(--text);
+  font-size:16px;font-weight:600;outline:none;transition:border-color .2s;
+}
+.field:focus{border-color:var(--coral)}
+.field::placeholder{color:#6f77a0;font-weight:500}
+textarea.field{resize:none;min-height:78px;line-height:1.4}
+.code-input{text-align:center;font-size:30px;letter-spacing:.45em;text-transform:uppercase;font-weight:800;padding:12px 0 12px .45em;font-family:'Fraunces',serif}
+label.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 7px 2px}
+
+/* ---------- Home ---------- */
+.hero{text-align:center;padding:12px 6px 18px}
+.hero h1{font-size:40px;line-height:1.05;background:linear-gradient(120deg,var(--gold2),var(--coral) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:10px auto 0;color:var(--muted);max-width:330px;line-height:1.45}
+.hero .big-moon{font-size:54px;display:block;margin-bottom:4px;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px) rotate(-6deg)}}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12.5px;font-weight:700;margin:16px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.room-code{font-family:'Fraunces',serif;font-size:56px;letter-spacing:.18em;font-weight:700;color:var(--gold);text-align:center;margin:6px 0 2px;text-shadow:0 0 30px rgba(245,196,107,.35)}
+.tabs{display:flex;gap:6px;background:rgba(0,0,0,.2);padding:5px;border-radius:14px;margin:12px 0}
+.tabs button{flex:1;padding:9px 4px;border-radius:10px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.tabs button.on{background:var(--night3);color:var(--text)}
+.steps{margin:0;padding-left:20px;line-height:1.55;font-size:14.5px}
+.steps li{margin-bottom:5px}
+.steps li::marker{color:var(--coral);font-weight:800}
+.note{font-size:13px;color:var(--muted);margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(245,196,107,.07);border:1px dashed rgba(245,196,107,.3)}
+.partner-card{display:flex;align-items:center;gap:14px}
+.avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;background:linear-gradient(135deg,var(--coral),var(--gold));color:#2a1420;flex:none;font-family:'Fraunces',serif}
+
+/* ---------- Ruleta ---------- */
+.wheel-wrap{position:relative;width:min(86vw,360px);aspect-ratio:1;margin:8px auto 18px}
+.wheel-ring{position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(from 0deg,var(--gold),var(--coral),var(--gold2),var(--coral),var(--gold));padding:6px;box-shadow:0 20px 60px -15px rgba(255,122,107,.55),0 0 0 1px rgba(255,255,255,.1)}
+.wheel-ring::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--night)}
+#wheel{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;z-index:1;transform:rotate(0deg);will-change:transform}
+.pointer{position:absolute;top:-22px;left:50%;transform:translateX(-50%);z-index:3;width:38px;height:46px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.hub{
+  position:absolute;z-index:2;left:50%;top:50%;width:27%;height:27%;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff3dc,var(--gold) 45%,#c9902e);color:#2b1a0c;font-weight:900;font-size:15px;letter-spacing:.06em;
+  box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 -4px 8px rgba(0,0,0,.2);transition:transform .15s;
+}
+.hub:active{transform:translate(-50%,-50%) scale(.93)}
+.hub:disabled{opacity:.85}
+.result-card{text-align:center;border-color:rgba(245,196,107,.35);background:linear-gradient(160deg,rgba(245,196,107,.12),rgba(255,122,107,.08));animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.result-card .emo{font-size:52px;line-height:1}
+.result-card h2{font-size:25px;margin:8px 0 6px}
+.result-card p{margin:0 0 12px;color:#e6dcd6;line-height:1.45}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.plan-list{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.plan-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.plan-chip button{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.1);font-size:13px;line-height:1}
+details summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+details summary::-webkit-details-marker{display:none}
+details summary .chev{transition:transform .2s}
+details[open] summary .chev{transform:rotate(180deg)}
+
+/* ---------- Trivia ---------- */
+.score{display:flex;align-items:stretch;gap:10px;margin-bottom:14px}
+.score .s{flex:1;border-radius:18px;padding:12px;text-align:center;background:var(--card);border:1px solid var(--line);position:relative;transition:border-color .3s}
+.score .s.turn{border-color:var(--gold);box-shadow:0 0 0 1px rgba(245,196,107,.25)}
+.score .s .n{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score .s .v{font-family:'Fraunces',serif;font-size:34px;font-weight:700;line-height:1.1}
+.score .s.me .v{color:var(--coral)}
+.score .s.you .v{color:var(--gold)}
+.score .vs{align-self:center;font-weight:800;color:var(--muted);font-size:13px}
+.bump{animation:bump .6s}
+@keyframes bump{40%{transform:scale(1.35)}}
+.opt-in{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.radio{width:34px;height:34px;flex:none;border-radius:50%;border:2.5px solid #5e6796;display:grid;place-items:center;transition:all .2s}
+.radio.on{border-color:var(--ok);background:rgba(127,224,178,.15)}
+.radio.on::after{content:"✓";color:var(--ok);font-weight:900;font-size:17px}
+.question{font-family:'Fraunces',serif;font-size:24px;line-height:1.25;text-align:center;margin:8px 0 18px}
+.answer{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px;margin-bottom:10px;border-radius:18px;min-height:62px;
+  background:rgba(255,255,255,.06);border:1.5px solid var(--line);font-size:16.5px;font-weight:700;transition:all .2s;
+}
+.answer .l{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-weight:900;flex:none;font-size:14px}
+.answer:active{transform:scale(.98)}
+.answer.picked{border-color:var(--gold);background:rgba(245,196,107,.12)}
+.answer.correct{border-color:var(--ok);background:rgba(127,224,178,.14)}
+.answer.correct .l{background:var(--ok);color:#10301f}
+.answer.wrong{border-color:var(--bad);background:rgba(255,107,129,.12)}
+.answer.wrong .l{background:var(--bad);color:#3a0d16}
+.answer[disabled]{pointer-events:none}
+.timer{position:relative;width:76px;height:76px;margin:0 auto 4px}
+.timer svg{transform:rotate(-90deg)}
+.timer .num{position:absolute;inset:0;display:grid;place-items:center;font-family:'Fraunces',serif;font-size:26px;font-weight:700}
+.timer.low .num{color:var(--bad);animation:pulse .5s infinite}
+.waiting{text-align:center;padding:26px 10px}
+.waiting .emo{font-size:46px;display:inline-block;animation:float 2.4s ease-in-out infinite}
+.waiting h3{font-size:21px;margin:10px 0 6px}
+.dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.verdict{text-align:center;margin:4px 0 14px}
+.verdict .emo{font-size:48px}
+.verdict h2{font-size:26px;margin-top:4px}
+.banner{padding:11px 14px;border-radius:14px;font-size:13.5px;font-weight:600;margin-bottom:14px;background:rgba(245,196,107,.09);border:1px solid rgba(245,196,107,.3);color:var(--gold2)}
+
+/* ---------- Bottom nav ---------- */
+nav.bottom{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;
+  padding:8px 10px calc(8px + var(--safe-b));height:calc(var(--nav) + var(--safe-b));
+  background:rgba(16,21,46,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);
+}
+nav.bottom button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--muted);border-radius:16px;transition:color .2s}
+nav.bottom button svg{width:25px;height:25px;transition:transform .2s}
+nav.bottom button.on{color:var(--coral)}
+nav.bottom button.on svg{transform:translateY(-2px)}
+nav.bottom button.on::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--coral);margin-top:1px}
+
+/* ---------- FAB reacciones ---------- */
+.fab{
+  position:fixed;z-index:40;right:16px;bottom:calc(var(--nav) + var(--safe-b) + 16px);width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(135deg,var(--coral),#ff5f8a);font-size:28px;display:grid;place-items:center;
+  box-shadow:0 12px 30px -6px rgba(255,95,138,.7),0 0 0 4px rgba(255,122,107,.15);transition:transform .25s;
+}
+.fab:active{transform:scale(.9)}
+.fab.open{transform:rotate(45deg)}
+.fab .ico{transition:transform .25s}
+.react-menu{
+  position:fixed;z-index:39;right:14px;bottom:calc(var(--nav) + var(--safe-b) + 92px);display:flex;flex-direction:column;gap:10px;align-items:flex-end;pointer-events:none;
+}
+.react-menu button{
+  display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:99px;background:rgba(30,38,80,.95);border:1px solid var(--line);
+  font-weight:800;font-size:14px;opacity:0;transform:translateY(16px) scale(.8);transition:all .22s cubic-bezier(.2,1.3,.5,1);box-shadow:0 8px 20px rgba(0,0,0,.35);
+}
+.react-menu button span.e{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.08)}
+.react-menu.open{pointer-events:auto}
+.react-menu.open button{opacity:1;transform:none}
+.react-menu.open button:nth-child(2){transition-delay:.03s}.react-menu.open button:nth-child(3){transition-delay:.06s}
+.react-menu.open button:nth-child(4){transition-delay:.09s}.react-menu.open button:nth-child(5){transition-delay:.12s}.react-menu.open button:nth-child(6){transition-delay:.15s}
+.scrim{position:fixed;inset:0;z-index:38;background:rgba(8,10,25,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.open{opacity:1;pointer-events:auto}
+
+/* ---------- FX ---------- */
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none}
+.floaty{position:fixed;z-index:61;bottom:-60px;pointer-events:none;will-change:transform,opacity;animation:floatUp var(--d,2.6s) cubic-bezier(.25,.6,.35,1) forwards}
+@keyframes floatUp{
+  0%{transform:translate(0,0) scale(.5) rotate(0);opacity:0}
+  10%{opacity:1}
+  100%{transform:translate(var(--dx,0px),-105vh) scale(var(--s,1.2)) rotate(var(--rot,20deg));opacity:0}
+}
+.flash{position:fixed;inset:0;z-index:59;pointer-events:none;background:radial-gradient(circle at 50% 60%,rgba(255,122,107,.35),transparent 70%);animation:flash 1s ease forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.clap{position:fixed;inset:0;z-index:62;pointer-events:none;display:grid;place-items:center}
+.clap .h{position:absolute;top:40%;font-size:96px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4))}
+.clap .h.l{animation:clapL 1.4s ease forwards}
+.clap .h.r{animation:clapR 1.4s ease forwards}
+.clap .txt{position:absolute;top:58%;font-family:'Fraunces',serif;font-size:32px;font-weight:700;color:var(--gold);text-shadow:0 0 20px rgba(245,196,107,.6);animation:pop .4s .45s both,fadeOut .5s 1.6s forwards}
+@keyframes clapL{0%{transform:translateX(-60vw) rotate(-30deg)}40%{transform:translateX(-38px) rotate(10deg)}50%{transform:translateX(-30px) scale(1.2)}80%{opacity:1}100%{transform:translateX(-40px);opacity:0}}
+@keyframes clapR{0%{transform:translateX(60vw) rotate(30deg) scaleX(-1)}40%{transform:translateX(38px) rotate(-10deg) scaleX(-1)}50%{transform:translateX(30px) scale(-1.2,1.2)}80%{opacity:1}100%{transform:translateX(40px) scaleX(-1);opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+
+/* ---------- Toast / sheet ---------- */
+.toast{
+  position:fixed;left:50%;z-index:70;bottom:calc(var(--nav) + var(--safe-b) + 92px);transform:translate(-50%,20px);opacity:0;
+  padding:12px 18px;border-radius:16px;background:rgba(36,44,92,.97);border:1px solid var(--line);font-weight:700;font-size:14.5px;
+  box-shadow:0 12px 30px rgba(0,0,0,.4);transition:all .3s;max-width:88vw;text-align:center;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.incoming{
+  position:fixed;z-index:65;left:16px;right:16px;top:calc(70px + var(--safe-t));max-width:480px;margin:0 auto;padding:14px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(255,122,107,.95),rgba(245,140,107,.95));color:#2a1420;display:flex;align-items:center;gap:12px;
+  box-shadow:0 14px 40px rgba(0,0,0,.45);transform:translateY(calc(-100% - 140px));visibility:hidden;transition:transform .35s cubic-bezier(.2,1.2,.4,1),visibility 0s .35s;font-weight:800;
+}
+.incoming.show{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,1.2,.4,1)}
+.incoming .e{font-size:34px}
+.incoming .t{flex:1;font-size:15px;line-height:1.3}
+.incoming button{background:#2a1420;color:#fff;padding:11px 14px;border-radius:14px;font-weight:800;font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="moon">🌙</span>Nuestra Noche</div>
+  <div class="pill" id="statusPill"><span class="dot"></span><span id="statusText">Sin conexión</span></div>
+</header>
+
+<main>
+  <!-- ===================== INICIO ===================== -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <span class="big-moon">💞</span>
+      <h1>Nuestra Noche</h1>
+      <p>Citas, juegos y mimos a distancia. Cada uno en su móvil, juntos en la videollamada.</p>
+    </div>
+
+    <!-- Sin sala -->
+    <div id="homeLobby">
+      <div class="card stack">
+        <label class="lbl" for="nameInput">¿Cómo te llamas?</label>
+        <input class="field" id="nameInput" maxlength="18" placeholder="Tu nombre" autocomplete="given-name">
+      </div>
+
+      <div class="card">
+        <button class="btn btn-coral" id="btnCreate">✨ Crear sala</button>
+        <div class="divider">o únete con un código</div>
+        <div class="stack">
+          <input class="field code-input" id="codeInput" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+          <button class="btn btn-gold" id="btnJoin">💌 Unirse a la sala</button>
+        </div>
+      </div>
+
+      <!-- Sala creada esperando -->
+      <div class="card center hidden" id="waitingRoom">
+        <div class="kicker">Código de tu sala</div>
+        <div class="room-code" id="roomCode">----</div>
+        <p class="muted small" style="margin:0 0 14px">Díselo a tu pareja o envíale la invitación.<br><span class="dots">Esperando a que se una</span></p>
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" id="btnInvite">📤 Invitar</button>
+          <button class="btn btn-ghost btn-sm" id="btnCancel">✕ Cancelar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kicker">Cómo jugar · Comment jouer · How to play</div>
+        <div class="tabs" id="langTabs">
+          <button data-l="es" class="on">🇪🇸 ES</button><button data-l="fr">🇫🇷 FR</button><button data-l="en">🇬🇧 EN</button>
+        </div>
+        <div data-lang="es">
+          <ol class="steps">
+            <li>Escribe tu nombre.</li>
+            <li>Uno pulsa <b>«Crear sala»</b> y comparte el código de 4 letras.</li>
+            <li>El otro escribe el código y pulsa <b>«Unirse a la sala»</b>.</li>
+            <li>¡Listo! Girad la ruleta, jugad a la trivia y mandaos corazones con el botón ❤️.</li>
+          </ol>
+          <div class="note">¿No conecta? Usad el <b>modo enlace</b>: cada giro o pregunta se comparte con un enlace por WhatsApp/mensaje.</div>
+        </div>
+        <div data-lang="fr" class="hidden">
+          <ol class="steps">
+            <li>Écris ton prénom.</li>
+            <li>L'un appuie sur <b>« Crear sala »</b> (créer) et partage le code de 4 lettres.</li>
+            <li>L'autre saisit le code et appuie sur <b>« Unirse a la sala »</b> (rejoindre).</li>
+            <li>C'est parti ! Faites tourner la roue, jouez au quiz et envoyez-vous des cœurs avec le bouton ❤️.</li>
+          </ol>
+          <div class="note">Pas de connexion ? Utilisez le <b>mode lien</b> : chaque tour ou question se partage par un lien (WhatsApp, SMS…).</div>
+        </div>
+        <div data-lang="en" class="hidden">
+          <ol class="steps">
+            <li>Type your name.</li>
+            <li>One of you taps <b>“Crear sala”</b> (create room) and shares the 4-letter code.</li>
+            <li>The other types the code and taps <b>“Unirse a la sala”</b> (join).</li>
+            <li>Done! Spin the wheel, play the trivia and send hearts with the ❤️ button.</li>
+          </ol>
+          <div class="note">Can't connect? Use <b>link mode</b>: every spin or question is shared as a link via WhatsApp/text.</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:12px" id="btnLinkMode">🔗 Jugar en modo enlace</button>
+      </div>
+    </div>
+
+    <!-- Conectados -->
+    <div id="homeConnected" class="hidden">
+      <div class="card partner-card">
+        <div class="avatar" id="partnerAvatar">♥</div>
+        <div style="flex:1;min-width:0">
+          <div class="kicker">Conectados en la sala <span id="connCode"></span></div>
+          <h2 style="font-size:23px;margin-top:3px" id="partnerTitle">Con tu pareja</h2>
+        </div>
+      </div>
+      <div class="card stack">
+        <button class="btn btn-coral" data-go="ruleta">🎡 Girar la ruleta de citas</button>
+        <button class="btn btn-gold" data-go="trivia">💘 ¿Cuánto me conoces?</button>
+        <button class="btn btn-ghost btn-sm" id="btnLeave">Salir de la sala</button>
+      </div>
+      <p class="center muted small">Consejo: pulsa el botón ❤️ para mandar mimos mientras habláis.</p>
+    </div>
+  </section>
+
+  <!-- ===================== RULETA ===================== -->
+  <section class="view" id="view-ruleta">
+    <div class="center" style="margin-bottom:12px">
+      <div class="kicker">Ruleta de citas virtuales</div>
+      <h2 style="font-size:27px;margin-top:4px">¿Qué hacemos esta noche?</h2>
+    </div>
+    <div class="wheel-wrap">
+      <div class="wheel-ring"></div>
+      <svg class="pointer" viewBox="0 0 38 46"><path d="M19 46 L3 12 A17 17 0 1 1 35 12 Z" fill="#f5c46b" stroke="#fff3dc" stroke-width="2"/><circle cx="19" cy="15" r="6" fill="#ff7a6b"/></svg>
+      <canvas id="wheel" width="720" height="720"></canvas>
+      <button class="hub" id="btnSpin">GIRAR</button>
+    </div>
+    <div id="spinResult"></div>
+    <div class="card">
+      <details id="planEditor">
+        <summary><span>✏️ Editar planes (<span id="planCount">8</span>)</span><span class="chev">⌄</span></summary>
+        <div class="plan-list" id="planList"></div>
+        <div class="row">
+          <input class="field" id="planInput" maxlength="40" placeholder="Ej: 🍷 Cata de vinos en llamada">
+          <button class="btn btn-coral btn-sm" id="btnAddPlan" style="flex:0 0 auto;width:auto">Añadir</button>
+        </div>
+        <button class="chip" id="btnResetPlans" style="margin-top:12px">↺ Restaurar planes originales</button>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== TRIVIA ===================== -->
+  <section class="view" id="view-trivia">
+    <div class="center" style="margin-bottom:12px">
+      <div class="kicker" id="roundLabel">Ronda 1</div>
+      <h2 style="font-size:27px;margin-top:4px">¿Cuánto me conoces?</h2>
+    </div>
+    <div class="score">
+      <div class="s me" id="scoreMe"><div class="n">Tú</div><div class="v" id="scoreMeV">0</div></div>
+      <div class="vs">VS</div>
+      <div class="s you" id="scoreYou"><div class="n" id="scoreYouN">Pareja</div><div class="v" id="scoreYouV">0</div></div>
+    </div>
+    <div id="triviaBody"></div>
+    <button class="chip" id="btnResetScore" style="display:flex;margin:8px auto 0">↺ Reiniciar marcador</button>
+  </section>
+</main>
+
+<!-- Navegación inferior -->
+<nav class="bottom" id="nav">
+  <button data-view="home" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button data-view="ruleta">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.6 5.6l5 5M13.4 13.4l5 5M18.4 5.6l-5 5M10.6 13.4l-5 5"/></svg>Ruleta</button>
+  <button data-view="trivia">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 4 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.3 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/><path d="M10.2 10.3a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4"/><circle cx="12" cy="15.6" r=".4" fill="currentColor"/></svg>Trivia</button>
+</nav>
+
+<!-- Reacciones -->
+<div class="scrim" id="scrim"></div>
+<div class="react-menu" id="reactMenu">
+  <button data-r="heart">Corazones <span class="e">❤️</span></button>
+  <button data-r="hi5">Choque de manos <span class="e">🙌</span></button>
+  <button data-r="kiss">Beso <span class="e">😘</span></button>
+  <button data-r="hug">Abrazo <span class="e">🤗</span></button>
+  <button data-r="fire">¡Fuego! <span class="e">🔥</span></button>
+  <button data-r="lol">Me muero de risa <span class="e">😂</span></button>
+</div>
+<button class="fab" id="fab" aria-label="Enviar reacción"><span class="ico">❤️</span></button>
+
+<div class="incoming" id="incoming"><span class="e">🙌</span><span class="t" id="incomingText"></span><button id="incomingBtn">¡Chocar!</button></div>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   Utilidades
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const vibrate = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('nn_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('nn_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const b64e = o => {
+  const bytes = new TextEncoder().encode(JSON.stringify(o)); let s = '';
+  bytes.forEach(x => s += String.fromCharCode(x));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const b64d = s => {
+  s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+  const bin = atob(s);
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+};
+const baseUrl = () => location.href.split('#')[0];
+
+let toastT;
+function toast(msg, ms = 2600) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+async function shareLink(url, text) {
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Nuestra Noche', text, url }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text + '\n' + url); toast('📋 Enlace copiado. ¡Pégalo en el chat!'); }
+  catch (e) { prompt('Copia este enlace y envíaselo a tu pareja:', url); }
+}
+
+/* Sonidos suaves con WebAudio (sin archivos) */
+let actx;
+function tone(freqs, dur = .18, type = 'sine', vol = .08) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = actx.currentTime;
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t0 + i * dur * .6);
+      g.gain.linearRampToValueAtTime(vol, t0 + i * dur * .6 + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + i * dur * .6 + dur);
+      o.connect(g).connect(actx.destination); o.start(t0 + i * dur * .6); o.stop(t0 + i * dur * .6 + dur + .05);
+    });
+  } catch (e) {}
+}
+const sfx = {
+  win: () => tone([523, 659, 784, 1047], .22, 'triangle'),
+  ok: () => tone([660, 880, 1175], .18, 'triangle'),
+  bad: () => tone([300, 220], .25, 'sawtooth', .04),
+  pop: () => tone([880], .1, 'sine', .05),
+  tick: () => tone([1200], .04, 'square', .02)
+};
+
+/* =========================================================
+   Estado
+   ========================================================= */
+const DEFAULT_PLANS = [
+  { e: '🎬', t: 'Ver una peli sincronizada' },
+  { e: '🍕', t: 'Pedir la misma cena a domicilio' },
+  { e: '🖼️', t: 'Tour virtual por un museo' },
+  { e: '⚡', t: 'Juego de preguntas rápidas' },
+  { e: '👩‍🍳', t: 'Cocinar lo mismo en llamada' },
+  { e: '🎶', t: 'Playlist colaborativa' },
+  { e: '✏️', t: 'Reto de dibujo en 1 minuto' },
+  { e: '🎁', t: 'Plan sorpresa' }
+];
+const PLAN_TIPS = {
+  'Ver una peli sincronizada': 'Elegid peli, contad «3, 2, 1» y dadle al play a la vez. Pausa obligatoria si alguien llora 🥲',
+  'Pedir la misma cena a domicilio': 'Mismo restaurante (o lo más parecido) en cada ciudad. Mesa bonita y vela encendida 🕯️',
+  'Tour virtual por un museo': 'Google Arts & Culture tiene el Louvre, el Prado o el MoMA. Que cada uno elija su obra favorita.',
+  'Juego de preguntas rápidas': '10 preguntas, 5 segundos por respuesta. ¿Playa o montaña? ¿Dulce o salado? ¡Sin pensar!',
+  'Cocinar lo mismo en llamada': 'Elegid una receta sencilla, compartid la lista de ingredientes y cocinad a la vez.',
+  'Playlist colaborativa': 'Añadid 5 canciones cada uno que os recuerden al otro y escuchadla juntos.',
+  'Reto de dibujo en 1 minuto': 'Dibujaos mutuamente en 60 segundos y enseñadlo a cámara. Prohibido reírse (imposible).',
+  'Plan sorpresa': ''
+};
+const SURPRISES = [
+  'Escribíos una carta de 5 líneas y leedla en voz alta 💌',
+  'Enseñaos una foto de vuestra infancia y contad la historia 📸',
+  'Bailad la misma canción con la cámara encendida 💃',
+  'Planificad vuestro próximo reencuentro, hora a hora 🗓️',
+  'Cata a ciegas: cada uno prueba 3 cosas de su cocina con los ojos cerrados 🙈',
+  'Contaos 3 cosas que os encantan del otro (sin repetir) 🥰',
+  'Jugad a «Yo nunca…» durante 10 rondas 🍹',
+  'Haced un karaoke de una canción que los dos sepáis 🎤'
+];
+const QUESTION_IDEAS = [
+  '¿Cuál es mi comida favorita?', '¿Qué superpoder elegiría?', '¿Cuál fue mi primer trabajo?',
+  '¿Qué canción canto en la ducha?', '¿A qué país me mudaría mañana?', '¿Cuál es mi mayor miedo?',
+  '¿Qué es lo primero que hago al despertar?', '¿Cuál es mi peli de confort?', '¿Qué me hace reír siempre?',
+  '¿Cuál es mi plan ideal de domingo?', '¿Qué recuerdo nuestro es mi favorito?', '¿Cuál es mi manía más rara?',
+  '¿Qué pediría en mi última cena?', '¿Qué animal sería?', '¿Cuál es mi estación del año favorita?'
+];
+
+const S = {
+  name: store.get('name', ''),
+  partner: '',
+  role: null,          // 'host' | 'guest'
+  peer: null, conn: null, code: null,
+  connected: false, lastSeen: 0,
+  plans: store.get('plans', null) || DEFAULT_PLANS.slice(),
+  rot: 0, spinning: false,
+  rejoinTries: 0, leaving: false,
+  trivia: {
+    mode: 'link',      // 'online' | 'link'
+    turn: 'host', round: 1, scores: { host: 0, guest: 0 },
+    phase: 'compose', q: null, correct: null, result: null, myPick: null,
+    link: null,        // datos de la pregunta/respuesta recibida por enlace
+    linkScores: store.get('linkScores', { me: 0, partner: 0 })
+  },
+  hi5: { sent: 0, recv: 0 }
+};
+
+/* =========================================================
+   Navegación
+   ========================================================= */
+function showView(v) {
+  $$('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
+  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (v === 'trivia') renderScore();
+}
+$$('#nav button').forEach(b => b.addEventListener('click', () => { showView(b.dataset.view); sfx.pop(); }));
+$$('[data-go]').forEach(b => b.addEventListener('click', () => showView(b.dataset.go)));
+
+$('#langTabs').addEventListener('click', e => {
+  const l = e.target.closest('button')?.dataset.l; if (!l) return;
+  $$('#langTabs button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+  $$('[data-lang]').forEach(d => d.classList.toggle('hidden', d.dataset.lang !== l));
+});
+(() => { // idioma inicial según el navegador
+  const l = (navigator.language || 'es').slice(0, 2);
+  if (l === 'fr' || l === 'en') $(`#langTabs [data-l="${l}"]`).click();
+})();
+
+/* =========================================================
+   Conexión PeerJS
+   ========================================================= */
+const PREFIX = 'nuestranoche-v1-';
+const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const PEER_CFG = {
+  debug: 1,
+  config: { iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' }
+  ] }
+};
+const genCode = () => Array.from({ length: 4 }, () => pick(LETTERS.split(''))).join('');
+
+const nameInput = $('#nameInput');
+nameInput.value = S.name;
+nameInput.addEventListener('input', () => { S.name = nameInput.value.trim(); store.set('name', S.name); });
+$('#codeInput').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); });
+
+function needName() {
+  if (!S.name) { nameInput.focus(); nameInput.classList.add('shake'); setTimeout(() => nameInput.classList.remove('shake'), 500); toast('Escribe primero tu nombre 💬'); return true; }
+  return false;
+}
+function peerAvailable() {
+  if (typeof Peer === 'undefined') { toast('No se pudo cargar PeerJS. Prueba el modo enlace 🔗', 4000); return false; }
+  return true;
+}
+
+function setStatus(kind, text) {
+  const p = $('#statusPill'); p.className = 'pill ' + (kind || ''); $('#statusText').textContent = text;
+}
+
+function destroyPeer() {
+  try { S.conn && S.conn.close(); } catch (e) {}
+  try { S.peer && S.peer.destroy(); } catch (e) {}
+  S.peer = null; S.conn = null;
+}
+
+function createRoom(attempt = 0) {
+  if (needName() || !peerAvailable()) return;
+  S.leaving = false;
+  destroyPeer();
+  const code = genCode();
+  setStatus('wait', 'Creando sala…');
+  const peer = new Peer(PREFIX + code, PEER_CFG);
+  S.peer = peer;
+  peer.on('open', () => {
+    S.role = 'host'; S.code = code;
+    $('#roomCode').textContent = code;
+    $('#waitingRoom').classList.remove('hidden');
+    $('#waitingRoom').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setStatus('wait', 'Sala ' + code + ' · esperando');
+    requestWakeLock();
+  });
+  peer.on('connection', c => {
+    if (S.conn && S.conn.open) { // sala llena
+      c.on('open', () => { c.send({ t: 'full' }); setTimeout(() => c.close(), 400); });
+      return;
+    }
+    setupConn(c);
+  });
+  peer.on('disconnected', () => { if (!S.leaving && S.peer === peer && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on('error', err => {
+    if (err.type === 'unavailable-id' && attempt < 5) return createRoom(attempt + 1);
+    console.warn(err);
+    if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
+      toast('Problema de red con el servidor. Reintentando… o usa el modo enlace 🔗', 4000);
+    } else if (err.type !== 'peer-unavailable') toast('Error de conexión: ' + err.type, 3500);
+  });
+}
+
+let joinTimer;
+function joinRoom(code, silent = false) {
+  if (needName() || !peerAvailable()) return;
+  code = (code || '').toUpperCase();
+  if (!/^[A-Z]{4}$/.test(code)) { toast('El código tiene 4 letras 🔤'); $('#codeInput').focus(); return; }
+  S.leaving = false;
+  destroyPeer();
+  setStatus('wait', 'Conectando a ' + code + '…');
+  const peer = new Peer(PEER_CFG);
+  S.peer = peer; S.role = 'guest'; S.code = code;
+  peer.on('open', () => {
+    const c = peer.connect(PREFIX + code, { reliable: true, metadata: { name: S.name } });
+    setupConn(c);
+    clearTimeout(joinTimer);
+    joinTimer = setTimeout(() => {
+      if (!S.connected && S.peer === peer) {
+        if (!silent) toast('No conseguimos conectar. Revisa el código o usa el modo enlace 🔗', 4500);
+        setStatus('', 'Sin conexión');
+      }
+    }, 15000);
+  });
+  peer.on('disconnected', () => { if (!S.leaving && S.peer === peer && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on('error', err => {
+    console.warn(err);
+    if (err.type === 'peer-unavailable') {
+      if (silent) return scheduleRejoin();
+      toast('No existe ninguna sala «' + code + '» 🤔', 3500); setStatus('', 'Sin conexión'); clearTimeout(joinTimer);
+    } else if (!silent) toast('Error de conexión: ' + err.type, 3500);
+  });
+}
+
+function setupConn(c) {
+  S.conn = c;
+  c.on('open', () => {
+    clearTimeout(joinTimer);
+    S.connected = true; S.lastSeen = Date.now(); S.rejoinTries = 0;
+    updateConnectedUI();
+    send({ t: 'hello', name: S.name, role: S.role });
+    if (S.role === 'host') send({ t: 'sync', plans: S.plans, trivia: { turn: S.trivia.turn, round: S.trivia.round, scores: S.trivia.scores } });
+    vibrate([60, 40, 60]);
+    requestWakeLock();
+  });
+  c.on('data', onData);
+  c.on('close', () => onConnLost(c));
+  c.on('error', e => console.warn('conn', e));
+}
+
+function onConnLost(c) {
+  if (S.conn !== c) return;
+  const was = S.connected;
+  S.connected = false; S.conn = null;
+  if (S.leaving) return;
+  if (was) toast('💔 Se ha perdido la conexión' + (S.role === 'guest' ? '. Reconectando…' : ''), 3000);
+  if (S.role === 'host') setStatus('wait', 'Sala ' + S.code + ' · esperando');
+  updateConnectedUI();
+  if (S.role === 'guest') scheduleRejoin();
+}
+function scheduleRejoin() {
+  if (S.leaving || S.connected || S.role !== 'guest' || S.rejoinTries > 8) {
+    if (S.rejoinTries > 8) setStatus('', 'Sin conexión');
+    return;
+  }
+  S.rejoinTries++;
+  setStatus('wait', 'Reconectando…');
+  setTimeout(() => { if (!S.connected && !S.leaving) joinRoom(S.code, true); }, 2000 + S.rejoinTries * 800);
+}
+
+function leaveRoom() {
+  S.leaving = true;
+  try { send({ t: 'bye' }); } catch (e) {}
+  setTimeout(() => { destroyPeer(); }, 150);
+  S.connected = false; S.role = null; S.code = null; S.partner = '';
+  $('#waitingRoom').classList.add('hidden');
+  setStatus('', 'Sin conexión');
+  updateConnectedUI();
+}
+
+function send(msg) {
+  if (S.conn && S.conn.open) { try { S.conn.send(msg); return true; } catch (e) { console.warn(e); } }
+  return false;
+}
+
+/* Latido para mantener viva la conexión en móviles */
+setInterval(() => { if (S.connected) send({ t: 'ping' }); }, 8000);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  requestWakeLock();
+  if (S.role === 'guest' && !S.connected && !S.leaving && S.code) { S.rejoinTries = 0; joinRoom(S.code, true); }
+  if (S.role === 'host' && S.peer && S.peer.disconnected && !S.peer.destroyed) { try { S.peer.reconnect(); } catch (e) {} }
+});
+
+let wakeLock;
+async function requestWakeLock() {
+  try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch (e) {}
+}
+
+function updateConnectedUI() {
+  const on = S.connected;
+  $('#homeLobby').classList.toggle('hidden', on);
+  $('#homeConnected').classList.toggle('hidden', !on);
+  if (on) {
+    $('#waitingRoom').classList.add('hidden');
+    setStatus('on', '♥ ' + (S.partner || 'Pareja'));
+    $('#partnerTitle').textContent = 'Con ' + (S.partner || 'tu pareja') + ' 💞';
+    $('#partnerAvatar').textContent = (S.partner || '♥').slice(0, 1).toUpperCase();
+    $('#connCode').textContent = S.code || '';
+  }
+  // Trivia: cambia de modo
+  const T = S.trivia;
+  const newMode = on ? 'online' : 'link';
+  if (T.mode !== newMode) {
+    T.mode = newMode;
+    if (newMode === 'online') resetRoundPhase();
+    else if (!T.link) { T.phase = 'compose'; }
+    renderTrivia();
+  }
+  renderScore();
+}
+
+/* =========================================================
+   Mensajes entrantes
+   ========================================================= */
+function onData(m) {
+  S.lastSeen = Date.now();
+  if (!m || typeof m !== 'object') return;
+  switch (m.t) {
+    case 'ping': break;
+    case 'full': toast('Esa sala ya tiene dos personas 💑', 3500); leaveRoom(); break;
+    case 'bye': toast('💨 ' + (S.partner || 'Tu pareja') + ' ha salido de la sala', 3200); break;
+    case 'hello': {
+      const first = !S.partner;
+      S.partner = String(m.name || 'Pareja').slice(0, 18);
+      updateConnectedUI();
+      toast(first ? `💞 ¡Conectado con ${S.partner}!` : `💞 ${S.partner} ha vuelto`);
+      if (first) { confetti.burst(90); sfx.win(); }
+      break;
+    }
+    case 'sync':
+      if (Array.isArray(m.plans)) setPlans(m.plans, false);
+      if (m.trivia) { Object.assign(S.trivia, { turn: m.trivia.turn, round: m.trivia.round, scores: m.trivia.scores }); resetRoundPhase(); renderTrivia(); renderScore(); }
+      break;
+    case 'plans': setPlans(m.plans, false); toast(`✏️ ${S.partner} ha cambiado los planes`); break;
+    case 'spin':
+      if (Array.isArray(m.plans)) setPlans(m.plans, false);
+      showView('ruleta');
+      toast(`🎡 ${S.partner} ha girado la ruleta`);
+      spinTo(m.idx, m.jitter, m.s);
+      break;
+    case 'react': receiveReaction(m.r); break;
+    // ---- trivia ----
+    case 'tq': triviaOnQuestion(m); break;
+    case 'ta': triviaOnAnswer(m); break;
+    case 'tr': triviaOnResult(m); break;
+    case 'tnext': triviaNext(m.round, false); break;
+    case 'treset': triviaReset(false); break;
+    case 'tdraft': if (S.trivia.phase === 'waitQuestion') { const el = $('#draftHint'); if (el) el.textContent = `${S.partner} está escribiendo…`; } break;
+  }
+}
+
+/* Botones inicio */
+$('#btnCreate').addEventListener('click', () => createRoom());
+$('#btnJoin').addEventListener('click', () => { S.rejoinTries = 0; joinRoom($('#codeInput').value); });
+$('#codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnJoin').click(); });
+$('#btnCancel').addEventListener('click', leaveRoom);
+$('#btnLeave').addEventListener('click', () => { if (confirm('¿Salir de la sala?')) leaveRoom(); });
+$('#btnInvite').addEventListener('click', () => shareLink(baseUrl() + '#sala=' + S.code, `💞 ${S.name} te invita a Nuestra Noche. Código de sala: ${S.code}`));
+$('#btnLinkMode').addEventListener('click', () => {
+  toast('🔗 Modo enlace: juega y comparte cada turno con un enlace', 3200);
+  showView('ruleta');
+});
+
+/* =========================================================
+   Ruleta
+   ========================================================= */
+const wheel = $('#wheel');
+const SEG_COLORS = [
+  { bg: '#ff7a6b', fg: '#2a1420' }, { bg: '#26326a', fg: '#f7efe8' },
+  { bg: '#f5c46b', fg: '#2b2110' }, { bg: '#3d2f66', fg: '#f7efe8' }
+];
+function segColor(i, n) {
+  let c = i % 4;
+  if (i === n - 1 && c === 0 && n > 1) c = 2; // evita dos segmentos iguales seguidos
+  return SEG_COLORS[c];
+}
+function wrapText(ctx, text, maxW, maxLines) {
+  const words = text.split(/\s+/); const lines = []; let line = '';
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width <= maxW || !line) line = test; else { lines.push(line); line = w; }
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    const keep = lines.slice(0, maxLines); let last = keep[maxLines - 1] + '…';
+    while (ctx.measureText(last).width > maxW && last.length > 2) last = last.slice(0, -2) + '…';
+    keep[maxLines - 1] = last; return keep;
+  }
+  return lines;
+}
+function drawWheel() {
+  const ctx = wheel.getContext('2d'); const D = wheel.width; const r = D / 2;
+  const n = S.plans.length; const seg = Math.PI * 2 / n;
+  ctx.clearRect(0, 0, D, D);
+  for (let i = 0; i < n; i++) {
+    const a0 = -Math.PI / 2 + i * seg, col = segColor(i, n);
+    ctx.beginPath(); ctx.moveTo(r, r); ctx.arc(r, r, r - 2, a0, a0 + seg); ctx.closePath();
+    const g = ctx.createRadialGradient(r, r, r * .2, r, r, r);
+    g.addColorStop(0, col.bg); g.addColorStop(1, shade(col.bg, -18));
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 3; ctx.stroke();
+
+    ctx.save(); ctx.translate(r, r); ctx.rotate(a0 + seg / 2);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    const fs = n > 12 ? 17 : n > 9 ? 19 : 21;
+    ctx.font = `${n > 12 ? 34 : 44}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`;
+    ctx.fillText(S.plans[i].e, r - 26, 0);
+    ctx.fillStyle = col.fg; ctx.font = `700 ${fs}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    const lines = wrapText(ctx, S.plans[i].t, r - 190, 2);
+    const lh = fs * 1.15;
+    lines.forEach((ln, k) => ctx.fillText(ln, r - (n > 12 ? 72 : 86), (k - (lines.length - 1) / 2) * lh));
+    ctx.restore();
+  }
+  // luces del borde
+  for (let i = 0; i < n * 2; i++) {
+    const a = -Math.PI / 2 + i * seg / 2;
+    ctx.beginPath(); ctx.arc(r + Math.cos(a) * (r - 12), r + Math.sin(a) * (r - 12), 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = i % 2 ? '#fff3dc' : '#ffd27a'; ctx.shadowColor = '#ffd27a'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
+  }
+}
+function shade(hex, pct) {
+  const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(v + v * pct / 100)));
+  return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(f).map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+function setPlans(plans, broadcast = true) {
+  if (!Array.isArray(plans) || plans.length < 2) return;
+  S.plans = plans.slice(0, 16).map(p => ({ e: String(p.e || '✨').slice(0, 8), t: String(p.t || '').slice(0, 40) }));
+  store.set('plans', S.plans);
+  drawWheel(); renderPlanList();
+  if (broadcast) send({ t: 'plans', plans: S.plans });
+}
+function renderPlanList() {
+  $('#planCount').textContent = S.plans.length;
+  $('#planList').innerHTML = S.plans.map((p, i) =>
+    `<span class="plan-chip">${esc(p.e)} ${esc(p.t)} <button data-del="${i}" aria-label="Quitar">✕</button></span>`).join('');
+}
+$('#planList').addEventListener('click', e => {
+  const i = e.target.closest('[data-del]')?.dataset.del; if (i == null) return;
+  if (S.plans.length <= 2) return toast('La ruleta necesita al menos 2 planes');
+  const p = S.plans.slice(); p.splice(+i, 1); setPlans(p);
+});
+function addPlan() {
+  const v = $('#planInput').value.trim(); if (!v) return;
+  if (S.plans.length >= 16) return toast('Máximo 16 planes 🎡');
+  const m = v.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*)\s*(.*)$/u);
+  const plan = m && m[2] ? { e: m[1], t: m[2] } : { e: '✨', t: v };
+  setPlans([...S.plans, plan]); $('#planInput').value = ''; toast('✨ Plan añadido'); sfx.pop();
+}
+$('#btnAddPlan').addEventListener('click', addPlan);
+$('#planInput').addEventListener('keydown', e => { if (e.key === 'Enter') addPlan(); });
+$('#btnResetPlans').addEventListener('click', () => { setPlans(DEFAULT_PLANS.slice()); toast('↺ Planes originales'); });
+
+let spinEndT, tickT;
+function spinTo(idx, jitter, sIdx) {
+  const n = S.plans.length; if (idx < 0 || idx >= n) return;
+  const seg = 360 / n;
+  const want = (360 - (idx * seg + seg / 2 + jitter * seg * .7)) % 360; // posición final módulo 360
+  const cur = ((S.rot % 360) + 360) % 360;
+  const delta = ((want - cur) + 360) % 360;
+  S.rot = S.rot + 360 * 6 + delta;
+  S.spinning = true;
+  $('#btnSpin').disabled = true;
+  $('#spinResult').innerHTML = '';
+  wheel.style.transition = 'transform 5s cubic-bezier(.12,.72,.1,1)';
+  requestAnimationFrame(() => wheel.style.transform = `rotate(${S.rot}deg)`);
+  // ticks que se van espaciando
+  clearTimeout(tickT); let t = 0, gap = 45;
+  const tickLoop = () => { if (!S.spinning) return; sfx.tick(); vibrate(4); gap *= 1.09; t += gap; if (t < 4600) tickT = setTimeout(tickLoop, gap); };
+  tickLoop();
+  clearTimeout(spinEndT);
+  spinEndT = setTimeout(() => {
+    S.spinning = false; $('#btnSpin').disabled = false;
+    showSpinResult(idx, sIdx);
+  }, 5100);
+}
+function showSpinResult(idx, sIdx) {
+  const p = S.plans[idx];
+  let tip = PLAN_TIPS[p.t];
+  if (p.t === 'Plan sorpresa') tip = '🎉 ' + SURPRISES[(sIdx ?? 0) % SURPRISES.length];
+  if (!tip) tip = '¡Plan elegido! A disfrutarlo juntos 💞';
+  const linkBtn = !S.connected ? `<button class="btn btn-gold btn-sm" id="btnShareSpin">🔗 Compartir resultado por enlace</button>` : '';
+  $('#spinResult').innerHTML = `
+    <div class="card result-card">
+      <div class="kicker">Esta noche toca…</div>
+      <div class="emo" style="margin-top:8px">${esc(p.e)}</div>
+      <h2>${esc(p.t)}</h2>
+      <p>${esc(tip)}</p>
+      ${linkBtn}
+    </div>`;
+  const b = $('#btnShareSpin');
+  if (b) b.addEventListener('click', () => {
+    const url = baseUrl() + '#d=' + b64e({ k: 'spin', idx, j: lastJitter, s: sIdx, plans: S.plans, from: S.name });
+    shareLink(url, `🎡 ${S.name || 'Tu pareja'} ha girado la ruleta de Nuestra Noche. ¡Mira qué plan nos ha tocado!`);
+  });
+  confetti.burst(140); sfx.win(); vibrate([100, 50, 100, 50, 200]);
+  $('#spinResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+let lastJitter = 0;
+$('#btnSpin').addEventListener('click', () => {
+  if (S.spinning) return;
+  const idx = Math.floor(Math.random() * S.plans.length);
+  const jitter = rand(-.5, .5); lastJitter = jitter;
+  const sIdx = Math.floor(Math.random() * SURPRISES.length);
+  send({ t: 'spin', idx, jitter, s: sIdx, plans: S.plans });
+  spinTo(idx, jitter, sIdx);
+});
+
+/* =========================================================
+   Trivia «¿Cuánto me conoces?»
+   ========================================================= */
+const TIME = 15;
+const other = r => r === 'host' ? 'guest' : 'host';
+const L = ['A', 'B', 'C'];
+
+function resetRoundPhase() {
+  const T = S.trivia;
+  stopTimer();
+  T.q = null; T.correct = null; T.result = null; T.myPick = null;
+  T.phase = T.mode === 'online' ? (T.turn === S.role ? 'compose' : 'waitQuestion') : 'compose';
+}
+
+function renderScore() {
+  const T = S.trivia;
+  let me, you;
+  if (T.mode === 'online' && S.role) { me = T.scores[S.role]; you = T.scores[other(S.role)]; }
+  else { me = T.linkScores.me; you = T.linkScores.partner; }
+  bumpIfChanged($('#scoreMeV'), me); bumpIfChanged($('#scoreYouV'), you);
+  $('#scoreYouN').textContent = S.partner || 'Pareja';
+  $('#roundLabel').textContent = T.mode === 'online' ? `Ronda ${T.round}` : 'Modo enlace';
+  const myTurn = T.mode === 'online' && T.turn === S.role;
+  $('#scoreMe').classList.toggle('turn', T.mode === 'online' && myTurn);
+  $('#scoreYou').classList.toggle('turn', T.mode === 'online' && !myTurn);
+}
+function bumpIfChanged(el, v) {
+  if (el.textContent !== String(v)) { el.textContent = v; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+
+function timerHTML() {
+  return `<div class="timer" id="timer"><svg width="76" height="76"><circle cx="38" cy="38" r="33" stroke="rgba(255,255,255,.1)" stroke-width="6" fill="none"/>
+    <circle id="timerArc" cx="38" cy="38" r="33" stroke="url(#tg)" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="0"/>
+    <defs><linearGradient id="tg"><stop offset="0" stop-color="#ff7a6b"/><stop offset="1" stop-color="#f5c46b"/></linearGradient></defs></svg>
+    <div class="num" id="timerNum">${TIME}</div></div>`;
+}
+let timerI = null, deadline = 0;
+function startTimer(onEnd, secs = TIME) {
+  stopTimer(); deadline = Date.now() + secs * 1000; let lastSec = secs;
+  timerI = setInterval(() => {
+    const left = Math.max(0, (deadline - Date.now()) / 1000);
+    const num = $('#timerNum'), arc = $('#timerArc'), box = $('#timer');
+    if (num) num.textContent = Math.ceil(left);
+    if (arc) arc.setAttribute('stroke-dashoffset', 207.3 * (1 - left / TIME));
+    if (box) box.classList.toggle('low', left <= 5);
+    if (Math.ceil(left) !== lastSec) { lastSec = Math.ceil(left); if (left <= 5 && left > 0) { sfx.tick(); vibrate(15); } }
+    if (left <= 0) { stopTimer(); onEnd && onEnd(); }
+  }, 100);
+}
+function stopTimer() { clearInterval(timerI); timerI = null; }
+const secsLeft = () => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+
+function renderTrivia() {
+  const T = S.trivia, b = $('#triviaBody');
+  const banner = T.mode === 'link'
+    ? `<div class="banner">🔗 <b>Modo enlace:</b> no estáis conectados en una sala. Escribe tu pregunta y envíasela con un enlace; tu pareja te devolverá su respuesta igual.</div>` : '';
+  switch (T.phase) {
+    case 'compose':
+      b.innerHTML = banner + `
+      <div class="card">
+        <div class="kicker">${T.mode === 'online' ? 'Te toca preguntar ✍️' : 'Tu pregunta'}</div>
+        <p class="muted small" style="margin:6px 0 12px">Escribe una pregunta sobre <b>ti</b>, 3 opciones y marca la correcta.</p>
+        <textarea class="field" id="tqText" maxlength="120" placeholder="¿Cuál es mi…?"></textarea>
+        <button class="chip" data-act="idea" style="margin:10px 0 16px">💡 Dame una idea</button>
+        <label class="lbl">Opciones · toca el círculo de la correcta</label>
+        ${[0, 1, 2].map(i => `<div class="opt-in"><button class="radio" data-act="mark" data-i="${i}" aria-label="Marcar ${L[i]} como correcta"></button>
+          <input class="field" id="tqO${i}" maxlength="60" placeholder="Opción ${L[i]}"></div>`).join('')}
+        <button class="btn btn-coral" data-act="sendQ" style="margin-top:8px">${T.mode === 'online' ? '💌 Enviar pregunta' : '🔗 Enviar pregunta por enlace'}</button>
+      </div>`;
+      T.draftCorrect = null;
+      break;
+    case 'waitQuestion':
+      b.innerHTML = `<div class="card waiting"><span class="emo">✍️</span><h3>Le toca preguntar a ${esc(S.partner || 'tu pareja')}</h3>
+        <p class="muted small" id="draftHint"><span class="dots">Esperando su pregunta</span></p></div>`;
+      break;
+    case 'waitAnswer':
+      b.innerHTML = `<div class="card center">${timerHTML()}
+        <div class="question">${esc(T.q.q)}</div>
+        ${T.q.opts.map((o, i) => `<div class="answer ${i === T.correct ? 'correct' : ''}" disabled><span class="l">${L[i]}</span>${esc(o)}</div>`).join('')}
+        <p class="muted small dots">${esc(S.partner || 'Tu pareja')} está pensando</p></div>`;
+      startTimer(null, TIME + 1);
+      break;
+    case 'answer': {
+      const q = T.mode === 'online' ? T.q : T.link;
+      b.innerHTML = (T.mode === 'link' ? `<div class="banner">🔗 Pregunta de <b>${esc(q.from || 'tu pareja')}</b> recibida por enlace</div>` : '') + `
+      <div class="card center">${timerHTML()}
+        <div class="question">${esc(q.q)}</div>
+        ${q.opts.map((o, i) => `<button class="answer" data-act="answer" data-i="${i}"><span class="l">${L[i]}</span>${esc(o)}</button>`).join('')}
+      </div>`;
+      startTimer(() => answerPick(-1));
+      vibrate([50, 30, 50]);
+      break;
+    }
+    case 'waitResult':
+      b.innerHTML = `<div class="card waiting"><span class="emo">🤞</span><h3>¡Respuesta enviada!</h3><p class="muted small dots">Comprobando</p></div>`;
+      break;
+    case 'result':
+      renderResult(b);
+      break;
+  }
+}
+
+function renderResult(b) {
+  const T = S.trivia, R = T.result;
+  const q = R.q;
+  const iAnswered = R.iAnswered;
+  let emo, title, sub;
+  if (R.ok) { emo = '🎉'; title = iAnswered ? '¡Acertaste!' : `¡${esc(R.who)} acertó!`; sub = `+${R.pts} puntos`; }
+  else if (R.pick < 0) { emo = '⏰'; title = '¡Se acabó el tiempo!'; sub = iAnswered ? 'Ni una pista… 😅' : `${esc(R.who)} no respondió a tiempo`; }
+  else { emo = '🙈'; title = iAnswered ? '¡Casi!' : `${esc(R.who)} ha fallado`; sub = iAnswered ? 'Tendrás que prestar más atención 😏' : 'Toca explicarle la respuesta 😏'; }
+  let actions = '';
+  if (R.kind === 'online') actions = `<button class="btn btn-coral" data-act="next">Siguiente ronda →</button>`;
+  else if (R.kind === 'linkAnswered') actions = `<button class="btn btn-gold" data-act="shareAnswer">🔗 Enviar mi resultado</button>
+      <button class="btn btn-ghost btn-sm" data-act="newLinkQ" style="margin-top:10px">✍️ Ahora pregunto yo</button>`;
+  else actions = `<button class="btn btn-coral" data-act="newLinkQ">✍️ Hacer otra pregunta</button>`;
+  b.innerHTML = `<div class="card">
+    <div class="verdict"><div class="emo">${emo}</div><h2>${title}</h2><div class="muted small">${sub}</div></div>
+    <div class="question" style="font-size:20px">${esc(q.q)}</div>
+    ${q.opts.map((o, i) => {
+      const cls = i === R.correct ? 'correct' : (i === R.pick ? 'wrong' : '');
+      return `<div class="answer ${cls}" disabled><span class="l">${i === R.correct ? '✓' : (i === R.pick ? '✕' : L[i])}</span>${esc(o)}</div>`;
+    }).join('')}
+    <div style="margin-top:14px">${actions}</div></div>`;
+  if (R.ok) { confetti.burst(200); sfx.ok(); vibrate([80, 40, 80, 40, 160]); }
+  else { sfx.bad(); vibrate(200); }
+}
+
+/* Delegación de eventos en el cuerpo de la trivia */
+let draftSentAt = 0;
+$('#triviaBody').addEventListener('input', () => {
+  if (S.trivia.mode === 'online' && Date.now() - draftSentAt > 3000) { draftSentAt = Date.now(); send({ t: 'tdraft' }); }
+});
+$('#triviaBody').addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const T = S.trivia;
+  switch (el.dataset.act) {
+    case 'idea': { const ta = $('#tqText'); ta.value = pick(QUESTION_IDEAS.filter(x => x !== ta.value)); ta.focus(); sfx.pop(); break; }
+    case 'mark':
+      T.draftCorrect = +el.dataset.i;
+      $$('#triviaBody .radio').forEach(r => r.classList.toggle('on', +r.dataset.i === T.draftCorrect)); sfx.pop(); break;
+    case 'sendQ': sendQuestion(); break;
+    case 'answer': answerPick(+el.dataset.i, el); break;
+    case 'next': triviaNext(T.round, true); break;
+    case 'shareAnswer': shareAnswerLink(); break;
+    case 'newLinkQ': T.link = null; T.phase = 'compose'; renderTrivia(); break;
+  }
+});
+
+function sendQuestion() {
+  const T = S.trivia;
+  const q = $('#tqText').value.trim();
+  const opts = [0, 1, 2].map(i => $('#tqO' + i).value.trim());
+  if (!q) { toast('Escribe la pregunta ✍️'); return $('#tqText').focus(); }
+  const empty = opts.findIndex(o => !o);
+  if (empty >= 0) { toast('Rellena las 3 opciones'); return $('#tqO' + empty).focus(); }
+  if (T.draftCorrect == null) { toast('Marca cuál es la correcta ✓'); $$('#triviaBody .radio').forEach(r => { r.classList.add('shake'); setTimeout(() => r.classList.remove('shake'), 500); }); return; }
+  const c = T.draftCorrect;
+  if (T.mode === 'online') {
+    if (!send({ t: 'tq', round: T.round, q, opts })) return toast('Sin conexión 😢');
+    T.q = { q, opts }; T.correct = c; T.phase = 'waitAnswer'; renderTrivia(); sfx.pop();
+  } else {
+    // en modo enlace la respuesta correcta va ligeramente ofuscada
+    const x = (c + q.length) % 3;
+    const url = baseUrl() + '#d=' + b64e({ k: 'q', q, opts, x, from: S.name, id: Date.now().toString(36) });
+    shareLink(url, `💘 ${S.name || 'Tu pareja'} te pregunta en Nuestra Noche: «${q}» ¿Cuánto me conoces? Tienes 15 segundos…`);
+  }
+}
+
+function answerPick(i, el) {
+  const T = S.trivia; if (T.phase !== 'answer') return;
+  const left = secsLeft(); stopTimer();
+  T.myPick = i;
+  if (el) el.classList.add('picked');
+  $$('#triviaBody .answer').forEach(a => a.setAttribute('disabled', ''));
+  if (T.mode === 'online') {
+    send({ t: 'ta', round: T.round, pick: i, left });
+    setTimeout(() => { if (T.phase === 'answer') { T.phase = 'waitResult'; renderTrivia(); } }, 350);
+  } else {
+    const L0 = T.link; const correct = ((L0.x - L0.q.length % 3) + 3) % 3;
+    const ok = i === correct; const pts = ok ? 10 + left : 0;
+    T.linkScores.me += pts; store.set('linkScores', T.linkScores);
+    T.result = { q: L0, pick: i, correct, ok, pts, iAnswered: true, kind: 'linkAnswered', who: L0.from };
+    setTimeout(() => { T.phase = 'result'; renderTrivia(); renderScore(); }, 300);
+  }
+}
+
+function shareAnswerLink() {
+  const R = S.trivia.result;
+  const url = baseUrl() + '#d=' + b64e({ k: 'a', q: R.q.q, opts: R.q.opts, pick: R.pick, correct: R.correct, ok: R.ok, pts: R.pts, from: S.name, id: R.q.id });
+  shareLink(url, R.ok ? `🎉 ¡He acertado tu pregunta! (+${R.pts})` : `🙈 He fallado tu pregunta…`);
+}
+
+/* --- Online: handlers --- */
+function triviaOnQuestion(m) {
+  const T = S.trivia; if (T.mode !== 'online') return;
+  T.round = m.round; T.q = { q: m.q, opts: m.opts }; T.phase = 'answer';
+  showView('trivia'); renderTrivia();
+  toast(`💘 ¡${S.partner} te ha hecho una pregunta!`);
+}
+function triviaOnAnswer(m) {
+  const T = S.trivia; if (T.mode !== 'online' || m.round !== T.round || T.phase !== 'waitAnswer') return;
+  stopTimer();
+  const ok = m.pick === T.correct; const pts = ok ? 10 + Math.max(0, Math.min(TIME, m.left | 0)) : 0;
+  T.scores[other(S.role)] += pts;
+  const res = { round: T.round, pick: m.pick, correct: T.correct, ok, pts, scores: T.scores, q: T.q };
+  send({ t: 'tr', ...res });
+  T.result = { ...res, iAnswered: false, kind: 'online', who: S.partner };
+  T.phase = 'result'; renderTrivia(); renderScore();
+}
+function triviaOnResult(m) {
+  const T = S.trivia; if (T.mode !== 'online' || m.round !== T.round) return;
+  T.scores = m.scores;
+  T.result = { q: m.q || T.q, pick: m.pick, correct: m.correct, ok: m.ok, pts: m.pts, iAnswered: true, kind: 'online', who: S.name };
+  T.phase = 'result'; showView('trivia'); renderTrivia(); renderScore();
+}
+function triviaNext(round, broadcast) {
+  const T = S.trivia; if (round !== T.round) return;
+  T.round++; T.turn = other(T.turn);
+  if (broadcast) send({ t: 'tnext', round });
+  resetRoundPhase(); renderTrivia(); renderScore();
+}
+function triviaReset(broadcast) {
+  const T = S.trivia;
+  if (T.mode === 'online') {
+    T.scores = { host: 0, guest: 0 }; T.round = 1; T.turn = 'host';
+    if (broadcast) send({ t: 'treset' });
+    resetRoundPhase(); renderTrivia();
+    if (!broadcast) toast(`↺ ${S.partner} ha reiniciado el marcador`);
+  } else {
+    T.linkScores = { me: 0, partner: 0 }; store.set('linkScores', T.linkScores);
+  }
+  renderScore();
+}
+$('#btnResetScore').addEventListener('click', () => { if (confirm('¿Reiniciar el marcador?')) triviaReset(true); });
+
+/* =========================================================
+   Reacciones / choque de manos
+   ========================================================= */
+const REACT = {
+  heart: { e: ['❤️', '💖', '💕', '💗', '💘'], label: 'corazones', vib: [60, 40, 60, 40, 120] },
+  hi5: { e: ['🙌', '✋', '👏'], label: 'un choque de manos', vib: [120, 60, 120] },
+  kiss: { e: ['😘', '💋', '💋', '😚'], label: 'un beso', vib: [40, 30, 40, 30, 40] },
+  hug: { e: ['🤗', '🫂', '💞'], label: 'un abrazo', vib: [400] },
+  fire: { e: ['🔥', '🔥', '✨', '😏'], label: 'fuego', vib: [30, 20, 30, 20, 30, 20, 30] },
+  lol: { e: ['😂', '🤣', '😆'], label: 'risas', vib: [50, 50, 50, 50] }
+};
+const fab = $('#fab'), menu = $('#reactMenu'), scrim = $('#scrim');
+function toggleMenu(open) {
+  open = open ?? !menu.classList.contains('open');
+  menu.classList.toggle('open', open); scrim.classList.toggle('open', open); fab.classList.toggle('open', open);
+  fab.querySelector('.ico').textContent = open ? '✕' : '❤️';
+  fab.querySelector('.ico').style.transform = open ? 'rotate(-45deg)' : '';
+}
+fab.addEventListener('click', () => { toggleMenu(); sfx.pop(); vibrate(10); });
+scrim.addEventListener('click', () => toggleMenu(false));
+menu.addEventListener('click', e => {
+  const r = e.target.closest('[data-r]')?.dataset.r; if (!r) return;
+  toggleMenu(false); sendReaction(r);
+});
+
+function sendReaction(r) {
+  const ok = send({ t: 'react', r });
+  floatBurst(REACT[r].e, 8); vibrate(20);
+  if (r === 'hi5') {
+    S.hi5.sent = Date.now();
+    if (Date.now() - S.hi5.recv < 4000) bigClap();
+    else if (ok) toast(`🙌 Esperando a que ${S.partner} choque…`);
+  } else if (ok) toast(`Enviado a ${S.partner} ${REACT[r].e[0]}`, 1500);
+  if (!ok) {
+    if (S.role && !S.connected) toast('Tu pareja no está conectada ahora mismo 💭');
+    else toast('Conectaos a una sala para que le llegue 💌', 3000);
+  }
+}
+function receiveReaction(r) {
+  const R = REACT[r]; if (!R) return;
+  floatBurst(R.e, r === 'heart' ? 34 : 24);
+  vibrate(R.vib);
+  const f = document.createElement('div'); f.className = 'flash'; document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
+  sfx.pop();
+  if (r === 'hi5') {
+    S.hi5.recv = Date.now();
+    if (Date.now() - S.hi5.sent < 4000) bigClap();
+    else showIncoming('🙌', `¡${S.partner} quiere chocar la mano contigo!`, '¡Chocar!', () => sendReaction('hi5'));
+  } else {
+    toast(`${S.partner} te envía ${R.label} ${R.e[0]}`, 2200);
+    if (r === 'hug') { document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 500); }
+  }
+}
+let incT;
+function showIncoming(e, text, btn, fn) {
+  const box = $('#incoming');
+  box.querySelector('.e').textContent = e; $('#incomingText').textContent = text; $('#incomingBtn').textContent = btn;
+  $('#incomingBtn').onclick = () => { box.classList.remove('show'); fn(); };
+  box.classList.add('show'); clearTimeout(incT); incT = setTimeout(() => box.classList.remove('show'), 4500);
+}
+function bigClap() {
+  $('#incoming').classList.remove('show');
+  S.hi5.sent = S.hi5.recv = 0;
+  const d = document.createElement('div'); d.className = 'clap';
+  d.innerHTML = `<span class="h l">🤚</span><span class="h r">🤚</span><span class="txt">¡Choque de manos! ✨</span>`;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2300);
+  setTimeout(() => { confetti.burst(160, .4); sfx.win(); vibrate([200, 80, 200]); }, 560);
+}
+function floatBurst(list, n) {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span'); s.className = 'floaty';
+    s.textContent = pick(list);
+    s.style.left = rand(4, 90) + 'vw';
+    s.style.fontSize = rand(26, 52) + 'px';
+    s.style.setProperty('--dx', rand(-80, 80) + 'px');
+    s.style.setProperty('--rot', rand(-40, 40) + 'deg');
+    s.style.setProperty('--s', rand(.9, 1.5));
+    s.style.setProperty('--d', rand(2.2, 3.6) + 's');
+    s.style.animationDelay = rand(0, .8) + 's';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 4600);
+  }
+}
+
+/* =========================================================
+   Confeti
+   ========================================================= */
+const confetti = (() => {
+  const cv = $('#fx'), ctx = cv.getContext('2d'); let W, H, parts = [], raf = null;
+  const COLORS = ['#ff7a6b', '#f5c46b', '#ffe1a1', '#ff9d7e', '#ffffff', '#ff5f8a', '#7fe0b2'];
+  function resize() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  addEventListener('resize', resize); resize();
+  function burst(n = 150, yf = .35) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(-Math.PI, 0), sp = rand(6, 15);
+      parts.push({ x: W / 2 + rand(-40, 40), y: H * yf, vx: Math.cos(a) * sp * rand(.4, 1), vy: Math.sin(a) * sp - rand(2, 5),
+        w: rand(6, 11), h: rand(8, 15), rot: rand(0, 6), vr: rand(-.3, .3), c: pick(COLORS), life: 0, shape: Math.random() < .25 ? 'h' : 'r' });
+    }
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+  function heart(x, y, s) { ctx.beginPath(); ctx.moveTo(x, y + s * .3); ctx.bezierCurveTo(x, y, x - s / 2, y, x - s / 2, y + s * .3); ctx.bezierCurveTo(x - s / 2, y + s * .6, x, y + s * .8, x, y + s); ctx.bezierCurveTo(x, y + s * .8, x + s / 2, y + s * .6, x + s / 2, y + s * .3); ctx.bezierCurveTo(x + s / 2, y, x, y, x, y + s * .3); ctx.fill(); }
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    parts = parts.filter(p => p.y < H + 30 && p.life < 320);
+    for (const p of parts) {
+      p.life++; p.vy += .28; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c;
+      if (p.shape === 'h') heart(0, -p.h / 2, p.h * 1.2);
+      else { ctx.scale(1, Math.cos(p.life * .15)); ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      ctx.restore();
+    }
+    raf = parts.length ? requestAnimationFrame(loop) : (ctx.clearRect(0, 0, W, H), null);
+  }
+  return { burst };
+})();
+
+/* =========================================================
+   Enlaces (#sala=XXXX  ·  #d=...)
+   ========================================================= */
+function handleHash() {
+  const h = location.hash.slice(1); if (!h) return;
+  const [key, val] = h.split('=');
+  history.replaceState(null, '', baseUrl());
+  if (key === 'sala' && /^[A-Za-z]{4}$/.test(val || '')) {
+    $('#codeInput').value = val.toUpperCase(); showView('home');
+    toast(S.name ? '💌 Código listo: pulsa «Unirse a la sala»' : '💌 Escribe tu nombre y pulsa «Unirse a la sala»', 4000);
+    (S.name ? $('#btnJoin') : nameInput).focus();
+    return;
+  }
+  if (key !== 'd' || !val) return;
+  let d; try { d = b64d(val); } catch (e) { return toast('Enlace no válido 😕'); }
+  const T = S.trivia;
+  if (d.k === 'spin') {
+    if (Array.isArray(d.plans)) setPlans(d.plans, false);
+    showView('ruleta'); toast(`🎡 ${d.from || 'Tu pareja'} ha girado la ruleta…`);
+    lastJitter = +d.j || 0;
+    setTimeout(() => spinTo(d.idx | 0, lastJitter, d.s), 600);
+  } else if (d.k === 'q' && Array.isArray(d.opts)) {
+    const done = store.get('answered', []);
+    showView('trivia');
+    if (d.id && done.includes(d.id)) { toast('Ya respondiste esta pregunta 😉'); return; }
+    if (d.id) store.set('answered', [...done.slice(-50), d.id]);
+    if (S.connected) { toast('Estás en una sala: esta pregunta se juega en modo enlace'); }
+    T.mode = 'link'; T.link = d; T.phase = 'answer';
+    S.partner = S.partner || d.from || '';
+    renderScore();
+    // pequeña cuenta atrás antes de empezar
+    $('#triviaBody').innerHTML = `<div class="card waiting"><span class="emo">💘</span><h3>${esc(d.from || 'Tu pareja')} te ha hecho una pregunta</h3>
+      <p class="muted small">Tendrás 15 segundos para responder</p><button class="btn btn-coral" id="btnStartLinkQ" style="margin-top:12px">¡Estoy listo/a!</button></div>`;
+    $('#btnStartLinkQ').addEventListener('click', renderTrivia);
+  } else if (d.k === 'a') {
+    const seen = store.get('seenAns', []);
+    showView('trivia');
+    if (!(d.id && seen.includes(d.id + d.pick))) {
+      T.linkScores.partner += d.pts | 0; store.set('linkScores', T.linkScores);
+      if (d.id) store.set('seenAns', [...seen.slice(-50), d.id + d.pick]);
+    }
+    if (!S.connected) T.mode = 'link';
+    T.result = { q: { q: d.q, opts: d.opts }, pick: d.pick, correct: d.correct, ok: d.ok, pts: d.pts, iAnswered: false, kind: 'linkAsker', who: d.from || 'Tu pareja' };
+    T.phase = 'result'; renderTrivia(); renderScore();
+  }
+}
+addEventListener('hashchange', handleHash);
+
+/* =========================================================
+   Arranque
+   ========================================================= */
+drawWheel(); renderPlanList(); renderTrivia(); renderScore();
+document.fonts && document.fonts.ready.then(drawWheel);
+handleHash();
+</script>
+</body>
+</html>
